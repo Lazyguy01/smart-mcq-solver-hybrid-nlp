@@ -1,0 +1,101 @@
+Grading Formula
+The formula for computing Total Score (out of 100) is as follows:
+
+
+Final marks =  KP + C+ R + V +M
+
+
+Component
+
+Weightage
+
+Evaluated By
+
+Details / Sub-criteria
+
+Kaggle Performance (KP)
+
+30 marks
+
+Auto (Leaderboard)
+
+Based on the student’s relative best performance on the Kaggle leaderboard.
+
+
+
+T2-2026 Cutoff Score -  <<0.73>>
+
+Notebook & Code Quality(C)
+
+5 marks
+
+L1 Examiner
+
+Quality of code in GitHub repo/Notebook. Checked for readability, modularity, proper documentation, and reproducibility (requirements.txt / environment.yaml).
+
+Report (R)
+
+15 marks
+
+L2 Examiner
+
+Concise technical report (max 5-6 pages) covering problem statement, methodology, model architecture, training details, evaluation, error analysis, and insights.
+
+   Sample format: Click here
+
+Viva (V)
+
+40 marks
+
+L2 Examiner
+
+Individual understanding tested through viva: model design, concepts in DL/GenAI, justification of choices, and ability to extend/critique the solution.
+
+Milestones (M)
+
+10 marks
+
+Auto & TA verify
+
+Marks for meeting deadlines:
+
+Completing the registration process successfully.
+Submitting initial training and fine-tuning code on GitHub.
+Submit improved inference notebook(s) to Kaggle.
+Submit report
+Final submission.
+     Bonus: (Deployment)
+
++5 marks
+
+Auto & TA verify
+
+Additional marks for deploying the model/app (e.g., Hugging Face Space, Streamlit, or Flask API). Evaluated on usability and stability.
+
+5a. Criteria to pass this project course
+Students must meet the following requirements:
+
+Model Requirements
+
+Present at least three unique models:
+One model built from scratch
+One pretrained model
+One additional model of choice
+Experiment Tracking
+
+All models must have valid Weights & Biases (WandB) runs
+At least three runs must be compared using common evaluation metrics such as accuracy and F1 score
+Development Practice
+
+GitHub commit history must reflect consistent progress over more than three weeks
+Last-minute uploads without meaningful commit history will not be accepted
+Viva Expectations
+
+Clearly explain the code, demonstrating a strong understanding of its functionality and purpose
+Write a small function or code snippet during the viva to validate hands-on work
+Milestone Requirement
+
+Submission of at least 2 out of 5 milestones is mandatory to be eligible for the viva
+Kaggle Requirement
+
+A minimum score cutoff of <<0.76>> is required in the final Kaggle submission to qualify for the viva
