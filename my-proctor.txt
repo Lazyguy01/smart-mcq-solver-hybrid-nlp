@@ -1,0 +1,134 @@
+
+2)Wandb logs explain any one of them in detail
+3)Tell why train curve was so wierd
+GitHub commit history
+4)All 3 models deep explanation with code
+5)Report explanation in detail
+6)Flow of how you processed all things and how did you tackle things
+7) And then coding of relu as function in python
+8)And then suggestion on what to do to increase score
+
+-----------------------------------------------------------------------------------------------------------------
+
+Full notebook go through and report. Checked wandb logs and asked for one of the report. Asked to code relu in python. 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+1)Iitm id card
+2)Wandb logs
+3)GitHub commit history
+4)All 3 models deep explanation with code
+5) In the report explain what you didn't explain from code
+6)Give example of activation function
+7) Can you code gelu - formula is large okay so code relu
+8)And then suggestion on what to do to increase score
+-----------------------------------------------------------------------------------------------------------
+
+1. Github commit history
+2. show wandb graphs , explain any graph
+3. why the curve of map3 looks like this after epoch 1
+4. name your models , explain them in deep
+5. show your report ,tell anything in your report you forgot to mention in your code explanation
+6.what is activation function , name any activation function - i give gelu and relu
+7. code relu 
+-----------------------------------------------------------------------------------------------------------------------
+
+He asked me to code sigmoid.
+He also asked me to code ReLu.
+And then he asked me to present my kaggle notebook.
+And asked about the conclusions i got from wandb
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+set up another camera covering your laptop
+1.show id card
+2.show report
+3.show wandb logs
+4.show github history(are you having as notebook or python code) he asked
+5.explain notebook
+6.in the middle he asked "y" from eda
+7.he stopped me from my eda and said go to models part
+8.i explained he again stopped me and asked me to code a training loop ,again he asked whats your from the scratch model code that simply create the nerual network like that he asked since i have studied my notebook well i was able to answer that
+in the mid he stopped me ,went to wandb and asked why was the curve like that then i epxlained.
+9.then went to report
+and said me some improvements to use llm models,use encoder and decoder based models.do ensemble models
+
+---------------------------------------------------------------------------------------------------
+ 
+- IITM CARD
+- W&B Logs
+- GitHub Commits Consistency
+- Was told to explain one of the graph in any of the run , I was told to explain the graph of val_loss of BILSTM Model I made.
+- explained the nb in great detail.
+- while explaining details about the nb and about the w&b logs i showed that same in my report , basically i told him I have included everything in my report, every explanation.
+- explained the logic of DeBERTa and Bahadanu Attention , as I have used these in great detail.
+- lastly , got the suggestion to try the ensemble models to increase the scores.
+
+-----------------------------------------------------------------------------------------------------------------------
+
+show id
+show wandb and explain the graph
+explain the models
+show github commits
+why did you choose these models
+code sigmoid,neural network
+show report
+ended with some suggestion and feedback
+----------------------------------------------------------------------------------------------------------------------------------
+Show id, GitHub commits check ,wandb logs,report,then go through notebook then he asked some questions in middle(why this and that ) after he listened to my full walkthrough
+Then asked me code any activation function i know(i did relu) then some feedbacks he gave 
+--------------------------------------------------------
+
+Show id
+Show wandb logs
+Show github commits(literally just checked the date of 1st commit)
+Show report
+Name of the 3 models used
+Explain 1 graph in wandb(mine was loss vs training runs)
+Go to notebook explain in detail(no cross question but asked to skip in between)
+Why did you choose BiLSTM and not any other model
+Why MiniLM
+Why Deberta-v3 why not any other
+Difference between deberta and bilstm(here he expects you to explain complete underlying architecture)
+Go to the Future work part of report and explain(i did not do this well too so he gave suggestions) Did not bother to look at the report at all!
+Write basic bilstm(could not)
+write sigmoid(did it)
+Feedback and Bye
+
+If you got this proctor then relax.One of the easiest proctors of all projects. I did not perform well at all although i knew the things he was looking for but while answering i did not mention key points but he was okay with it - gave detailed feedback
+He is interested in how the models work - if you know the underlyting architecture and working of your models you are good. Despite performing not so good he gave me full marks.
+--------------------------------------------------------------------------------
+
+1. ID
+2. Wandb and explain the graphs.
+3. Report
+4. Notebook Walkthrough
+5. Why BERT? Is it Encoder or Decoder Based model. Why Encoder based model for classification task.
+Which model used in RAG for LLM, for embeddings.
+How will you improve the performance of models.
+What is Bi-LSTM, difference between LSTM and Bi-LSTM.
+6. Coding: Make a new Neural Network and use the Attention layer code that you have used in the BERT model.
+----------------------------------------------------------------------------------
+
+He is nice proctor asked
+1. notebook and report explanation
+2. Github commit history
+3. Wandb logs
+need to worry about the theory question and asked about the any activation function and program ( Relu is easier).
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Id Card, Weights and Biases, Github(commit history was not good), Kaggle to justify submissions(multiple versions present)
+
+Asked a draft for the report
+
+Kaggle note, everything in the notebook, walkthrough
+
+Why is CNN the best performing, is it not only for image processing?
+
+Show cross encoder, i had used biencoder
+
+Sbert, what did you use to convert to vectors, why cant you directly pass text into a Sbert
+
+Coding Assignment - Code for sigmoid function
+
+show weights and biases, pick anyone run, explain the graph
+
+

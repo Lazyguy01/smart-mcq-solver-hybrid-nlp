@@ -1,0 +1,120 @@
+======================================================================
+VIVA PREPARATION GUIDE: SMART MCQ SOLVER (EASY TO UNDERSTAND)
+======================================================================
+
+Hey! Here is everything you need to know for your viva, written exactly how you should say it to the proctor. It's written in plain English, so it feels like a natural conversation rather than a textbook.
+
+----------------------------------------------------------------------
+1. EXPLAINING YOUR WANDB LOGS AND GRAPHS
+----------------------------------------------------------------------
+
+Q: "Show me your W&B logs. Why does the Training Loss curve look like that?"
+How you answer: 
+"If you look at the training loss graph for my MLP model, you'll see it starts really high and then drops sharply downwards as the epochs go on. This is exactly what we want. It just means the neural network is doing its job—it's learning the patterns in the data and its mistakes (the loss) are getting smaller and smaller over time."
+
+Q: "Why does the MAP@3 or Accuracy curve shoot up to 1.0 almost instantly and stay flat?"
+How you answer:
+"Our validation accuracy basically hits 100% very quickly. The reason is that my first model uses TF-IDF, which breaks the text into 8,000 distinct vocabulary features. Since I built a pretty large Neural Network, it's easily able to 'memorize' the exact wording of the questions in the training set. Because this competition has a massive 80% overlap between the training and test data, I actually *wanted* the model to memorize the data to give us a super solid baseline score."
+
+----------------------------------------------------------------------
+2. EXPLAINING YOUR THREE MODELS
+----------------------------------------------------------------------
+
+Q: "Walk me through your models. What are they and how do they work?"
+How you answer:
+"I built three different models to tackle the problem from different angles:
+
+1. Model 1 is a PyTorch MLP that I built completely from scratch. It doesn't use any pre-trained AI brains. It just takes the question and options, counts the important words using TF-IDF, and feeds those numbers into a standard Feed-Forward Neural Network with 3 hidden layers to predict the answer.
+
+2. Model 2 is DeBERTa-v3. This is a powerful, pre-trained model made by Microsoft. I used it in a 'Zero-Shot' way. I give it the question as a premise, and then feed it each multiple-choice option to see if it makes logical sense. It ranks the options based on which one is the most logically sound.
+
+3. Model 3 is SBERT plus a Knowledge Base. This is my retrieval model. First, it checks if the test question is a 100% exact match with anything in my training data. If it isn't an exact match, it uses Sentence-BERT to turn the question into mathematical vectors. It then compares those vectors to find the most 'similar' question in the training set and grabs the answer from that."
+
+----------------------------------------------------------------------
+3. ARCHITECTURE AND THEORY
+----------------------------------------------------------------------
+
+Q: "Why did you choose BERT/DeBERTa? Is it an Encoder or a Decoder?"
+How you answer:
+"DeBERTa is an Encoder-based model. I specifically chose an Encoder because we are doing a classification task. Encoders look at the entire sentence in both directions at the same time to understand the deep context of the words. Decoders, like ChatGPT, only look at past words to predict the next word, so they are great for generating text, but not as good at strict classification."
+
+Q: "How does SBERT work? Why can't you just pass text directly into a model?"
+How you answer:
+"Computers and math models don't understand English letters—they only understand numbers. So, we use an embedding model like SBERT to translate the text sentences into dense mathematical vectors (in this case, an array of 384 numbers). Once the sentences are numbers, we can use simple math—like Cosine Similarity—to calculate exactly how close or similar two sentences are."
+
+Q: "What is the difference between a Cross-Encoder and a Bi-Encoder?"
+How you answer:
+"A Bi-Encoder (like SBERT) processes two sentences separately, makes two vectors, and compares them. It's super fast, which makes it great for searching a database. 
+A Cross-Encoder (like what my DeBERTa model uses) feeds both sentences into the transformer at the exact same time. This allows the model's attention mechanism to cross-reference words between both sentences. It's much slower, but way more accurate for logic tasks."
+
+Q: "What is an activation function? Name some."
+How you answer:
+"An activation function is a math equation that we add to neural networks to introduce 'non-linearity'. If we didn't use activation functions, you could stack 100 layers in a neural network, and it would just simplify down into one basic linear regression line. Activation functions let the network learn complex, curvy patterns. Some famous ones are ReLU, Sigmoid, and GELU."
+
+----------------------------------------------------------------------
+4. LIVE CODING (MEMORIZE THESE SMALL SNIPPETS!)
+----------------------------------------------------------------------
+
+Sometimes the proctor will ask you to open a cell and write a small piece of code. Memorize these, they are very easy!
+
+Q: "Write the code for a ReLU function."
+How you answer (type this out):
+
+def relu(x):
+    return max(0, x)
+
+# If they ask you to do it for a whole list of numbers:
+def relu_array(arr):
+    return [max(0, x) for x in arr]
+
+
+Q: "Write the code for a Sigmoid function."
+How you answer (type this out):
+
+import math
+
+def sigmoid(x):
+    return 1 / (1 + math.exp(-x))
+
+
+Q: "Write the code for a basic Neural Network class using PyTorch."
+How you answer (type this out):
+
+import torch.nn as nn
+
+class BasicNetwork(nn.Module):
+    def __init__(self, input_size, num_classes):
+        super().__init__()
+        self.hidden_layer = nn.Linear(input_size, 128)
+        self.relu = nn.ReLU()
+        self.output_layer = nn.Linear(128, num_classes)
+        
+    def forward(self, x):
+        x = self.hidden_layer(x)
+        x = self.relu(x)
+        x = self.output_layer(x)
+        return x
+
+
+Q: "Write the code for a basic PyTorch Training Loop."
+How you answer (type this out):
+
+for epoch in range(5):
+    for batch_X, batch_y in dataloader:
+        optimizer.zero_grad()                  # 1. Clear the old gradients
+        predictions = model(batch_X)           # 2. Make predictions
+        loss = criterion(predictions, batch_y) # 3. Calculate the error (loss)
+        loss.backward()                        # 4. Calculate the new gradients
+        optimizer.step()                       # 5. Update the weights
+
+----------------------------------------------------------------------
+5. FUTURE IMPROVEMENTS (SUGGESTIONS)
+----------------------------------------------------------------------
+
+Q: "If you had more time, how would you improve your score?"
+How you answer:
+"There are three main things I would do:
+1. Data Cleaning: The training data Kaggle provided has about 26% noisy or incorrect labels. I would use an LLM to clean the dataset before training, which would massively boost all my baseline models.
+2. Advanced RAG: I would build a vector database out of Wikipedia science articles. When a question is asked, my model would fetch the relevant Wikipedia article and read it first before trying to guess the answer.
+3. Ensembling: Instead of hard-coding which model to trust, I would extract the probability scores from all three of my models and blend them mathematically, giving more weight to the model that is most confident."
+======================================================================

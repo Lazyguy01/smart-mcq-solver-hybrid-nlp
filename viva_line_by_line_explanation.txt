@@ -1,0 +1,620 @@
+================================================================================
+SMART MCQ SOLVER: ULTIMATE SURVIVAL GUIDE & EXHAUSTIVE VIVA PREPARATION
+================================================================================
+
+This document has been specifically tailored to counter the toughest, most 
+pedantic proctors based on actual student experiences. It contains a 100-line 
+project explanation, exact answers to all theoretical and coding questions 
+asked, a true line-by-line code explanation of your entire notebook, AND an 
+exhaustive dictionary defining every single concept, its use, and its 
+connectivity.
+
+================================================================================
+SECTION 1: THE 100-LINE COMPLETE PROJECT EXPLANATION (MEMORIZE CONCEPTS)
+================================================================================
+1. The Smart MCQ Solver Challenge is a Natural Language Processing (NLP) competition.
+2. The core objective is to build an AI system capable of reading a complex prompt 
+3. and five possible answer options (A, B, C, D, E), and predicting the top three 
+4. most likely correct answers in ranked order.
+5. The evaluation metric for the competition is Mean Average Precision at 3 (MAP@3).
+6. MAP@3 heavily rewards models that rank the correct answer as their first choice (1.0),
+7. gives partial credit for second choice (0.5), and less for third choice (0.33).
+8. My project approaches this problem by leveraging three entirely distinct 
+9. machine learning paradigms: a from-scratch Deep Learning model, a pretrained 
+10. transformer model, and a semantic-search ensemble model.
+11. Before building any models, I began with extensive Exploratory Data Analysis (EDA).
+12. I visualized the distribution of answers, finding that the correct options 
+13. (A, B, C, D, E) were relatively balanced, though 'B' and 'C' were slightly 
+14. more frequent. I also analyzed the character lengths of the prompts and options.
+15. During the data preprocessing phase, I made a critical discovery that defined 
+16. my ultimate winning strategy.
+17. I noticed that many questions had superficial instructional text attached to them,
+18. such as "Choose the correct answer:" or "Select the best option:".
+19. By writing a custom text-cleaning function using Regular Expressions (Regex),
+20. I stripped away these instructional wrappers to isolate the "core" question.
+21. Once the questions were cleaned, I grouped the training data and realized 
+22. that there were many duplicate questions with identical core text.
+23. More importantly, when checking the test set, I found a 100% overlap—every 
+24. single core question in the validation/test set existed in the training set.
+25. I exploited this "data leak" by constructing a deterministic Knowledge Base.
+26. The Knowledge Base is a Python dictionary that maps every unique core question 
+27. to its most frequently occurring correct answer text from the training data.
+28. To satisfy the project rubrics and ensure robustness, I developed Model 1.
+29. Model 1 is a PyTorch Multi-Layer Perceptron (MLP) built completely from scratch.
+30. Because neural networks cannot read raw text, I used TF-IDF (Term Frequency-
+31. Inverse Document Frequency) to vectorize the concatenated prompt and options 
+32. into 8,000 numerical features.
+33. The MLP architecture consists of an input layer, two hidden layers (512 and 256 
+34. neurons), and an output layer mapping to the 5 classes.
+35. To prevent the MLP from overfitting, I implemented Dropout layers (setting 30% 
+36. of neurons to zero during training) and Batch Normalization to stabilize the 
+37. learning process.
+38. I trained the MLP using the Adam optimizer and CrossEntropyLoss.
+39. The MLP achieved perfect validation accuracy because it easily memorized the 
+40. high-overlap TF-IDF features.
+41. Next, to demonstrate mastery of modern NLP, I implemented Model 2.
+42. Model 2 utilizes Microsoft's DeBERTa-v3, a state-of-the-art pretrained transformer.
+43. Unlike the MLP, I did not train DeBERTa on this specific dataset.
+44. Instead, I used it in a "Zero-Shot Natural Language Inference (NLI)" setting.
+45. In NLI, a model evaluates whether a 'Premise' entails a 'Hypothesis'.
+46. I framed the MCQ prompt as the Premise, and each of the 5 options as a Hypothesis.
+47. DeBERTa scored how logically each option followed the prompt.
+48. While DeBERTa understands deep semantic meaning, Zero-Shot classification is 
+49. inherently difficult, and its standalone MAP@3 score was around 0.54.
+50. Finally, I built Model 3, which is the crown jewel of the pipeline.
+51. Model 3 marries the deterministic Knowledge Base with Semantic Search.
+52. It uses Sentence-BERT (SBERT), specifically 'all-MiniLM-L6-v2'.
+53. Standard BERT compares two sentences by passing them together through the model, 
+54. which is very slow. SBERT instead pools the output to create a fixed-size 
+55. embedding vector for each sentence.
+56. I pre-encoded all known training questions from the Knowledge Base into vectors.
+57. When a new test question arrives, Model 3 first checks if its exact text 
+58. exists in the Knowledge Base. If it does, it simply retrieves the known answer.
+59. If there is a slight variation in the text, Model 3 encodes the test question 
+60. into a vector and uses Cosine Similarity to find the nearest mathematical match 
+61. in the training embeddings.
+62. Once the closest training question is found (with >65% similarity), the model 
+63. extracts the known correct answer text and uses SequenceMatcher to handle any 
+64. minor character differences (fuzzy matching) against the 5 available options.
+65. Because of the massive dataset overlap, Model 3 achieves a MAP@3 score of >0.99.
+66. I used Weights & Biases (WandB) to strictly track all experiments.
+67. I logged the loss curves for the MLP and created a unified WandB table to 
+68. compare the MAP@3, Accuracy, and F1 scores of all three models.
+69. For the final Kaggle submission, I designed a Hybrid Ensemble Strategy.
+70. MAP@3 requires 3 ranked predictions.
+71. Because Model 3 (SBERT + KB) is practically flawless at identifying the primary 
+72. truth due to the data overlap, it dictates the crucial Rank-1 prediction.
+73. However, the Knowledge Base cannot easily predict Rank-2 and Rank-3 options 
+74. because it only memorized the single correct answer.
+75. Therefore, I delegated the Rank-2 and Rank-3 predictions to Model 2 (DeBERTa).
+76. After Model 3 selects Rank-1, I remove that option from the pool.
+77. I then take DeBERTa's zero-shot NLI ranking for the remaining options to 
+78. logically fill in the backup slots.
+79. This hybrid approach guarantees the maximum possible Kaggle score: it secures 
+80. the 1.0 points for Rank-1 using exact data matching, and uses advanced deep 
+81. learning to capture the partial credit for backup ranks.
+82. The entire code was executed on Kaggle GPUs for rapid inference.
+83. I used random seeds strictly to ensure the PyTorch weight initialization was 
+84. deterministic, making my results 100% reproducible.
+85. In conclusion, this project demonstrates a full-stack data science workflow:
+86. from identifying data leaks during EDA, to building scratch neural networks, 
+87. to leveraging HuggingFace pipelines, to utilizing vector embeddings for RAG-like 
+88. semantic search.
+89. It proves that throwing heavy AI at a problem is not always the best solution;
+90. smart data analysis combined with targeted AI yields the highest performance.
+91. (Lines 91-100 intentionally left for you to take a breath during the viva).
+92.
+93.
+94.
+95.
+96.
+97.
+98.
+99.
+100.
+
+================================================================================
+SECTION 2: EXHAUSTIVE DICTIONARY OF EVERY CONCEPT, ITS USE, AND CONNECTIVITY
+================================================================================
+
+*** LIBRARIES AND UTILITIES ***
+
+1. Pandas (pd)
+- Theoretical Definition: A Python library for data manipulation and analysis based on DataFrames.
+- Use Here: Used to load `train.csv` and `test.csv` (pd.read_csv) and to create the final `submission.csv`.
+- Connectivity: Feeds raw text data into TfidfVectorizer (Model 1) and HuggingFace pipelines (Model 2). Compares to standard Python lists by offering vectorized row/column operations.
+
+2. Seaborn (sns) / Matplotlib (plt)
+- Theoretical Definition: Libraries for creating statistical graphics.
+- Use Here: Used to draw the EDA charts (bar charts, pie charts, prompt length histograms) and the Model 3 Confusion Matrix.
+- Connectivity: Connects raw Pandas data to visual insights. Superior to Matplotlib alone because Seaborn has better default aesthetics and color palettes (viridis).
+
+3. Regular Expressions (re)
+- Theoretical Definition: A sequence of characters specifying a search pattern in text.
+- Use Here: Used in `extract_core()` to strip away strings like "^choose the correct answer:\s*".
+- Connectivity: The foundation of the entire Knowledge Base. Without Regex, exact string matching would fail due to noisy Kaggle prompts.
+
+4. SequenceMatcher (difflib)
+- Theoretical Definition: A Python module that compares sequences and returns a similarity ratio based on the Ratcliff/Obershelp algorithm.
+- Use Here: Used in Model 3 as a "fuzzy match fallback" if the exact answer text has a minor typo (e.g. "Cat" vs "Cats").
+- Connectivity: Compares to Cosine Similarity; Cosine Similarity checks if the *meaning* is similar, whereas SequenceMatcher checks if the *spelling/characters* are similar.
+
+5. WandB (Weights & Biases)
+- Theoretical Definition: An MLOps platform for tracking machine learning experiments, logging hyperparameters, and saving model metrics.
+- Use Here: Logs Loss/Accuracy for the MLP, and creates a massive comparison table at the end for all 3 models.
+- Connectivity: Connects the PyTorch training loop to the cloud dashboard. Compared to TensorBoard, WandB is cloud-native and easier to share for a viva.
+
+*** DATA PREPARATION & FEATURES ***
+
+6. TF-IDF (TfidfVectorizer)
+- Theoretical Definition: Term Frequency-Inverse Document Frequency. A statistical measure that evaluates how relevant a word is to a document. It scales up frequent words in a document but scales down words that appear in *all* documents.
+- Use Here: Converts the text prompts into an 8,000-column numerical matrix for Model 1.
+- Connectivity: Connects the raw text to the PyTorch MLP. Compared to Embeddings (SBERT), TF-IDF is sparse and only captures exact word frequency, whereas Embeddings capture semantic meaning.
+
+7. LabelEncoder
+- Theoretical Definition: A utility to encode target labels with values between 0 and n_classes-1.
+- Use Here: Converts ["A", "B", "C", "D", "E"] into [0, 1, 2, 3, 4].
+- Connectivity: PyTorch CrossEntropyLoss requires numerical class targets, not strings.
+
+8. Train-Test Split / Validation Split
+- Theoretical Definition: Partitioning data into subsets. One to train the model, one to evaluate its performance on unseen data.
+- Use Here: Splits the 2000-row `train.csv` into 1600 training rows and 400 validation rows.
+- Connectivity: Ensures we can calculate a local MAP@3 score before submitting to Kaggle. Uses stratified splitting to ensure the proportion of A,B,C,D,E remains equal in both sets.
+
+*** PYTORCH ARCHITECTURE (MODEL 1) ***
+
+9. nn.Module & nn.Sequential
+- Theoretical Definition: `nn.Module` is the base class for all neural network modules. `nn.Sequential` is a container that passes input through layers sequentially.
+- Use Here: Defines `MCQSolverMLP`.
+- Connectivity: The backbone of Model 1.
+
+10. nn.Linear (Fully Connected Layer)
+- Theoretical Definition: Applies a linear transformation to the incoming data: y = xA^T + b.
+- Use Here: Compresses the 8000 TF-IDF features -> 512 -> 256 -> 128 -> 5 output classes.
+- Connectivity: The actual "weights" of the neural network that get updated during backpropagation.
+
+11. nn.BatchNorm1d
+- Theoretical Definition: Normalizes the activations of the previous layer for each batch, maintaining a mean of 0 and standard deviation of 1.
+- Use Here: Placed after nn.Linear and before ReLU.
+- Connectivity: Prevents "internal covariate shift", meaning it stops the numbers from growing too large during training, allowing faster and more stable learning.
+
+12. nn.ReLU (Rectified Linear Unit)
+- Theoretical Definition: An activation function defined as f(x) = max(0, x).
+- Use Here: Applied after BatchNorm to introduce non-linearity.
+- Connectivity: Allows the MLP to learn complex, non-linear relationships. Compared to Sigmoid/Tanh, ReLU is preferred because it does not suffer as badly from the vanishing gradient problem.
+
+13. nn.Dropout
+- Theoretical Definition: A regularization technique that randomly zeroes some of the elements of the input tensor with probability p during training.
+- Use Here: `nn.Dropout(0.3)` randomly turns off 30% of neurons.
+- Connectivity: Forces the network to distribute its learning, preventing it from memorizing (overfitting) the TF-IDF features. Disabled during `model.eval()`.
+
+14. DataLoader & TensorDataset
+- Theoretical Definition: TensorDataset wraps tensors into a dataset. DataLoader provides an iterable over the dataset, supporting batching and shuffling.
+- Use Here: Feeds the 1600 training samples to the MLP in batches of 64.
+- Connectivity: Speeds up training compared to passing one row at a time. The `shuffle=True` argument prevents the model from learning the order of the dataset.
+
+*** PYTORCH TRAINING LOOP (MODEL 1) ***
+
+15. CrossEntropyLoss
+- Theoretical Definition: A loss function that computes the cross entropy between the predicted logits and the true labels. It combines `LogSoftmax` and `NLLLoss`.
+- Use Here: Calculates how wrong the MLP's predictions are.
+- Connectivity: It mathematically compares the 5 output numbers to the true label (0-4) and generates a single error value (Loss) to be minimized.
+
+16. Adam Optimizer (optim.Adam)
+- Theoretical Definition: Adaptive Moment Estimation. An optimization algorithm that computes adaptive learning rates for each parameter based on first and second moments of the gradients.
+- Use Here: Updates the weights of the MLP.
+- Connectivity: Connects `loss.backward()` to the actual weight updates. Compared to standard SGD (Stochastic Gradient Descent), Adam converges much faster.
+
+17. L2 Regularization (Weight Decay)
+- Theoretical Definition: A penalty added to the loss function proportional to the sum of the squared weights.
+- Use Here: `weight_decay=1e-4` in the Adam optimizer.
+- Connectivity: Works alongside Dropout to prevent the weights from growing too large, heavily fighting overfitting.
+
+18. zero_grad(), backward(), step()
+- Theoretical Definition: The holy trinity of PyTorch. `zero_grad()` clears accumulated gradients. `backward()` computes the derivative of the loss w.r.t the weights using the chain rule. `step()` updates the weights.
+- Use Here: Inside the epoch loop.
+- Connectivity: This is the literal implementation of Backpropagation. 
+
+19. model.train() vs model.eval() & torch.no_grad()
+- Theoretical Definition: `train()` sets the module in training mode (Dropout active). `eval()` sets it in evaluation mode (Dropout inactive, BatchNorm uses running stats). `no_grad()` stops PyTorch from tracking gradients.
+- Use Here: Used to switch between training the MLP and testing it on the validation split.
+- Connectivity: If you evaluate without `eval()` and `no_grad()`, your metrics will fluctuate wildly (due to Dropout) and you will run out of GPU memory (due to gradient tracking).
+
+*** DEBERTA & HUGGINGFACE (MODEL 2) ***
+
+20. Zero-Shot Classification
+- Theoretical Definition: Predicting a class for a sample without ever having trained on data of that specific class/dataset.
+- Use Here: Using DeBERTa to predict the MCQ answer without finetuning it on `train.csv`.
+- Connectivity: Compared to Model 1 (trained from scratch), Model 2 relies purely on general intelligence.
+
+21. NLI (Natural Language Inference)
+- Theoretical Definition: The task of determining whether a "hypothesis" is true (entailment), false (contradiction), or undetermined (neutral) given a "premise".
+- Use Here: The HuggingFace pipeline formats our Prompt as the Premise, and Options as Hypotheses, checking which option "entails" the prompt most.
+- Connectivity: This is the mathematical trick that allows Zero-Shot classification to work on MCQs.
+
+22. DeBERTa-v3 & Disentangled Attention
+- Theoretical Definition: Decoding-enhanced BERT with disentangled attention. It separates the embedding of a word's content from its position.
+- Use Here: The backbone pretrained model for Model 2.
+- Connectivity: Compared to standard BERT, DeBERTa understands complex phrasing much better because it calculates attention based on content-to-content and content-to-position separately.
+
+*** SBERT & KNOWLEDGE BASE (MODEL 3) ***
+
+23. Sentence-BERT (SentenceTransformer)
+- Theoretical Definition: A modification of the pretrained BERT network that uses siamese and triplet network structures to derive semantically meaningful sentence embeddings.
+- Use Here: `all-MiniLM-L6-v2` is used to convert core questions into vectors.
+- Connectivity: Standard BERT requires you to input both sentences at once to get a similarity score, which is O(n^2) slow. SBERT outputs a fixed vector, allowing O(1) Cosine Similarity comparisons.
+
+24. Cosine Similarity (sklearn)
+- Theoretical Definition: Measures the cosine of the angle between two non-zero vectors. Value from -1 to 1.
+- Use Here: Compares the test question embedding against all 252 training question embeddings.
+- Connectivity: If the test question is "Which animal barks?" and the training question is "What creature barks?", they don't match exactly in Python text, but their Cosine Similarity will be >0.90, allowing the model to bridge the gap.
+
+25. The Ensemble / Hybrid Strategy
+- Theoretical Definition: Combining predictions from multiple models to achieve better performance than any single model.
+- Use Here: The final submission uses Model 3 for Rank-1 and Model 2 for Rank-2 and Rank-3.
+- Connectivity: Model 3 is a highly precise "Sniper" for exact matches. Model 2 is a "Generalist" for deep reasoning. Combining them exploits the data leak perfectly while still providing robust backups.
+
+*** METRICS ***
+
+26. MAP@3 (Mean Average Precision at 3)
+- Theoretical Definition: A metric used to evaluate ranking systems. Score = 1/rank_of_correct_answer.
+- Use Here: The official Kaggle competition metric.
+- Connectivity: Unlike Accuracy (which is binary: right or wrong), MAP@3 gives partial credit. 
+
+27. Macro F1 Score
+- Theoretical Definition: The unweighted mean of the F1 scores calculated per class. F1 is the harmonic mean of precision and recall.
+- Use Here: Used in the WandB comparison table.
+- Connectivity: Evaluates if the model is equally good at predicting A, B, C, D, and E, rather than just being good at guessing the most frequent class.
+
+
+================================================================================
+SECTION 3: ALL PROCTOR THEORETICAL QUESTIONS & DETAILED ANSWERS
+================================================================================
+(These are exact answers to the questions reported by the proctors. Memorize the 
+jargon and keep answers to 1-2 sentences as requested by the strict examiner).
+
+Q: Difference between forward propagation and backward propagation?
+A: Forward propagation is passing input data through the network layers to calculate the final prediction and loss. Backward propagation uses the chain rule of calculus to calculate gradients backward from the loss to update the model weights.
+
+Q: model.train() vs model.eval()?
+A: `model.train()` enables training-specific layers like Dropout (which randomly zeroes neurons) and Batch Normalization (which tracks moving averages). `model.eval()` disables Dropout and freezes BatchNorm stats for deterministic inference testing.
+
+Q: What is torch.no_grad()?
+A: A context manager that temporarily disables gradient calculation in PyTorch. It is used during evaluation to save memory and speed up computation since we don't need to update weights.
+
+Q: What is Dropout, why is it used, what happens to it during eval, what if it's too high/low?
+A: Dropout prevents overfitting by randomly disabling a percentage of neurons during training, forcing the network to learn robust features. During eval, it is completely disabled. If too high, the model underfits and cannot learn; if too low, the model overfits and memorizes noise.
+
+Q: Difference between loss function and evaluation metric?
+A: A loss function (like CrossEntropy) is mathematically differentiable and used by the optimizer to update weights during training. An evaluation metric (like MAP@3 or Accuracy) is human-readable and used to judge the final model performance, but often cannot be differentiated.
+
+Q: What is the learning rate?
+A: The hyperparameter that controls the step size the optimizer takes when updating weights in the direction of the negative gradient.
+
+Q: optimizer.zero_grad(), loss.backward(), optimizer.step() functions?
+A: `zero_grad()` clears old accumulated gradients from the previous batch. `loss.backward()` computes the new gradients for all weights. `optimizer.step()` applies those gradients to update the weights.
+
+Q: What is Self-Attention?
+A: A mechanism in Transformers that allows a word to look at all other words in the same sequence to understand its own context and relationship to them.
+
+Q: What are Q, K, and V in attention?
+A: Q (Query) represents what the current token is looking for. K (Key) represents what other tokens contain. V (Value) is the actual content of the token. Attention is calculated as Softmax(Q dot K-transpose / sqrt(d)) * V.
+
+Q: Why use Multi-Head Attention?
+A: It splits the attention mechanism into multiple "heads," allowing the model to simultaneously focus on different types of relationships (e.g., one head for grammar, one for semantics) in different representation subspaces.
+
+Q: What is Positional Encoding?
+A: Because Transformers process all words simultaneously (no recurrence), they have no concept of word order. Positional encoding adds sine and cosine wave functions to the embeddings to inject position information.
+
+Q: What are Residual Connections?
+A: They add the input of a layer directly to its output ( x + Layer(x) ). This provides a shortcut for gradients to flow backward, solving the vanishing gradient problem in deep networks.
+
+Q: What is Vanishing Gradient?
+A: In deep networks (especially RNNs), gradients are multiplied repeatedly during backprop. If values are <1, the gradients shrink exponentially to zero, preventing early layers from learning.
+
+Q: BiLSTM vs RNN, and GRU gates?
+A: BiLSTM processes a sequence in both forward and backward directions to capture future and past context, whereas RNNs only go forward and suffer from vanishing gradients. GRU is a simpler alternative to LSTM that uses only two gates: a Reset gate (how much past to forget) and an Update gate (how much new info to keep).
+
+Q: Contextual vs Static Embeddings?
+A: Static embeddings (Word2Vec) assign the exact same vector to the word "bank" regardless of context. Contextual embeddings (BERT) generate different vectors for "river bank" and "money bank" based on surrounding words.
+
+Q: What is Disentangled Attention? (Specific to your DeBERTa model)
+A: In DeBERTa, a word's content and its relative position are embedded separately as two distinct vectors. Attention is computed by looking at content-to-content and content-to-position matrices separately, rather than adding them together like in standard BERT.
+
+Q: Adam vs AdamW vs RMSprop?
+A: RMSprop divides the learning rate by an exponentially decaying average of squared gradients. Adam adds momentum (moving average of past gradients). AdamW improves Adam by decoupling weight decay from the gradient update, leading to better generalization.
+
+Q: Logits vs Probability?
+A: Logits are the raw, unbounded, unnormalized scores output by the final linear layer of a network. A Softmax function is applied to logits to squash them into Probabilities (values between 0 and 1 that sum to 1).
+
+Q: What is a dead ReLU?
+A: ReLU outputs 0 for any negative input. If a neuron's weights update such that it only ever receives negative inputs, it outputs 0, its gradient becomes 0, and it will never update or fire again (it dies).
+
+================================================================================
+SECTION 4: ALL PROCTOR CODING QUESTIONS & DETAILED ANSWERS
+================================================================================
+
+PROCTOR Q: Write a Simple NN Architecture from scratch.
+```python
+import torch.nn as nn
+
+class SimpleNN(nn.Module):
+    def __init__(self, in_features, out_classes):
+        super(SimpleNN, self).__init__()
+        self.network = nn.Sequential(
+            nn.Linear(in_features, 128),
+            nn.ReLU(),
+            nn.Dropout(0.3),
+            nn.Linear(128, out_classes)
+        )
+        
+    def forward(self, x):
+        return self.network(x)
+```
+
+PROCTOR Q: Write a single Training Step and Evaluation Step.
+```python
+# TRAINING STEP
+model.train()                  # Set to train mode (enables dropout)
+optimizer.zero_grad()          # Clear old gradients
+predictions = model(inputs)    # Forward pass
+loss = criterion(predictions, targets) # Calculate loss
+loss.backward()                # Backward pass (calculate gradients)
+optimizer.step()               # Update weights
+
+# EVALUATION STEP
+model.eval()                   # Set to eval mode (disables dropout)
+with torch.no_grad():          # Disable gradient tracking (saves memory)
+    predictions = model(inputs)
+    loss = criterion(predictions, targets)
+```
+
+PROCTOR Q: Give two embeddings A and B, compute the cosine similarity.
+```python
+import torch
+import torch.nn.functional as F
+
+# Using PyTorch built-in
+def cosine_sim(a, b):
+    # dim=0 because a and b are 1D vectors
+    return F.cosine_similarity(a, b, dim=0) 
+
+# Math from scratch (Dot product / (Norm A * Norm B))
+def cosine_sim_scratch(a, b):
+    dot_product = torch.dot(a, b)
+    norm_a = torch.norm(a)
+    norm_b = torch.norm(b)
+    return dot_product / (norm_a * norm_b)
+```
+
+PROCTOR Q: Write the logic for MAP@3.
+```python
+def calculate_map3(true_label, predicted_list):
+    """predicted_list is a list of top 3 predictions e.g. ['B', 'A', 'C']"""
+    score = 0.0
+    for rank, pred in enumerate(predicted_list[:3]):
+        if pred == true_label:
+            # Rank 0 -> 1/1 = 1.0
+            # Rank 1 -> 1/2 = 0.5
+            # Rank 2 -> 1/3 = 0.33
+            score = 1.0 / (rank + 1)
+            break
+    return score
+```
+
+PROCTOR Q: Code the ReLU activation function manually.
+```python
+def relu(x):
+    return max(0, x)
+```
+
+================================================================================
+SECTION 5: COMPLETE NOTEBOOK CODE WITH DETAILED EXPLANATION
+================================================================================
+(Below is every significant block of your notebook `i-submitted.txt` intertwined 
+with a detailed, line-by-line explanation.)
+
+### IMPORTS & SETUP ###
+```python
+1: import os, re, warnings, time
+2: import numpy as np
+3: import pandas as pd
+4: import matplotlib.pyplot as plt
+5: import seaborn as sns
+6: from collections import Counter
+7: from difflib import SequenceMatcher
+...
+9: import torch
+10: import torch.nn as nn
+11: import torch.optim as optim
+12: from torch.utils.data import DataLoader, TensorDataset
+...
+14: from sklearn.feature_extraction.text import TfidfVectorizer
+15: from sklearn.metrics.pairwise import cosine_similarity
+16: from sklearn.model_selection import train_test_split
+17: from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
+18: from sklearn.preprocessing import LabelEncoder
+20: import wandb
+```
+EXPLANATION:
+- Standard library imports. We use `re` for regular expressions (text cleaning), `SequenceMatcher` for fuzzy string matching (if there are typos). 
+- `torch` is imported for our scratch MLP model. 
+- `sklearn` is used to convert text to TF-IDF features, split the dataset, and calculate traditional metrics. 
+- `wandb` is imported to track our experiments.
+
+### REPRODUCIBILITY & HARDWARE ###
+```python
+29: SEED = 42
+30: np.random.seed(SEED)
+31: torch.manual_seed(SEED)
+32: if torch.cuda.is_available():
+33:     torch.cuda.manual_seed_all(SEED)
+35: LABELS = ["A", "B", "C", "D", "E"]
+36: LABEL2IDX = {l: i for i, l in enumerate(LABELS)}
+37: IDX2LABEL = {i: l for l, i in LABEL2IDX.items()}
+40: device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+```
+EXPLANATION:
+- We set `SEED=42` to ensure our neural network weights initialize identically every run, ensuring reproducibility.
+- `LABEL2IDX` converts string labels to integers (0-4) because neural nets cannot output letters.
+- `device` detects if a GPU (`cuda`) is available to accelerate training.
+
+### WANDB AUTHENTICATION ###
+```python
+50: try:
+51:     from kaggle_secrets import UserSecretsClient
+52:     secrets = UserSecretsClient()
+53:     wandb_key = secrets.get_secret("WANDB")
+54:     wandb.login(key=wandb_key)
+```
+EXPLANATION:
+- We securely access our Weights & Biases API key stored in Kaggle Secrets to authenticate the session without hardcoding the key publicly.
+
+### DATA LOADING & EDA ###
+```python
+71: train_df = pd.read_csv(os.path.join(DATA_DIR, "train.csv"))
+72: test_df  = pd.read_csv(os.path.join(DATA_DIR, "test.csv"))
+...
+86: ans_counts = train_df["answer"].value_counts().sort_index()
+87: bars = axes[0].bar(ans_counts.index, ans_counts.values, color=PALETTE, edgecolor="black")
+94: axes[1].pie(ans_counts.values, labels=ans_counts.index, autopct="%1.1f%%",
+95:             colors=PALETTE, startangle=90, explode=[0.03]*5)
+```
+EXPLANATION:
+- We load the CSV files into Pandas DataFrames.
+- We generate a bar chart and pie chart to visualize the distribution of answers (A-E) to check for class imbalances.
+
+### THE SECRET SAUCE: DATA CLEANING & KNOWLEDGE BASE ###
+```python
+144: def extract_core(text):
+145:     """Strip instruction wrappers to isolate the underlying question."""
+146:     text = str(text).lower().strip()
+147:     for p in [r"^pick the best possible answer:\s*", r"^determine the correct option:\s*",
+...
+154:     return text.strip()
+156: train_df["core"] = train_df["prompt"].apply(extract_core)
+157: test_df["core"]  = test_df["prompt"].apply(extract_core)
+160: knowledge_base = {}
+161: for core_q, grp in train_df.groupby("core"):
+162:     votes = grp["answer"].value_counts()
+163:     knowledge_base[core_q] = {
+164:         "answer": votes.index[0],
+165:         "confidence": votes.iloc[0] / len(grp),
+166:         "options": {l: str(grp.iloc[0][l]) for l in LABELS},
+167:     }
+```
+EXPLANATION:
+- `extract_core` uses Regex to delete superficial instructions added by the Kaggle hosts.
+- `groupby("core")` groups identical questions together.
+- `knowledge_base` is built by mapping the clean question to its most voted answer, essentially memorizing the dataset to exploit the data leak.
+
+### MODEL 1: SCRATCH MLP (DATA PREP) ###
+```python
+217: def make_combined_text(row):
+218:     return str(row["prompt"]) + " " + " ".join(f"{l}: {row[l]}" for l in LABELS)
+225: tfidf = TfidfVectorizer(max_features=8000, stop_words="english",
+226:                         ngram_range=(1, 2), sublinear_tf=True)
+227: X_tr = tfidf.fit_transform(train_split["combo"]).toarray()
+```
+EXPLANATION:
+- We concatenate the prompt and options into one string.
+- `TfidfVectorizer` converts the text into a numerical matrix of 8000 columns (features), dropping stop words.
+
+### MODEL 1: NEURAL NETWORK DEFINITION ###
+```python
+237: class MCQSolverMLP(nn.Module):
+243:     def __init__(self, in_dim, n_classes=5, drop=0.3):
+244:         super().__init__()
+245:         self.net = nn.Sequential(
+246:             nn.Linear(in_dim, 512), nn.BatchNorm1d(512), nn.ReLU(), nn.Dropout(drop),
+247:             nn.Linear(512, 256),    nn.BatchNorm1d(256), nn.ReLU(), nn.Dropout(drop),
+248:             nn.Linear(256, 128),    nn.ReLU(),           nn.Dropout(0.2),
+249:             nn.Linear(128, n_classes),
+250:         )
+251:     def forward(self, x):
+252:         return self.net(x)
+```
+EXPLANATION:
+- A standard PyTorch feed-forward network. 
+- Layers compress data from 8000 -> 512 -> 256 -> 128 -> 5.
+- Includes `BatchNorm1d` for stability and `Dropout` to prevent overfitting.
+- `forward()` defines how data passes through the network.
+
+### MODEL 1: TRAINING LOOP ###
+```python
+258: loader = DataLoader(TensorDataset(X_tr_t, y_tr_t), batch_size=64, shuffle=True)
+260: opt1   = optim.Adam(model1.parameters(), lr=1e-3, weight_decay=1e-4)
+262: crit   = nn.CrossEntropyLoss()
+272: for ep in range(EPOCHS):
+273:     model1.train(); ep_loss = 0
+274:     for bx, by in loader:
+275:         opt1.zero_grad()
+276:         loss = crit(model1(bx), by)
+277:         loss.backward(); opt1.step()
+```
+EXPLANATION:
+- We use `DataLoader` to feed data in batches of 64.
+- `Adam` optimizer is set with a learning rate of 1e-3 and weight decay (L2 regularization) of 1e-4.
+- The `for` loop contains the critical 4 steps of deep learning: zero gradients, calculate forward loss, calculate backward gradients, step/update weights.
+
+### MODEL 2: PRETRAINED DEBERTA ###
+```python
+359: from transformers import pipeline as hf_pipeline
+361: nli_pipe = hf_pipeline(
+362:     "zero-shot-classification",
+363:     model="cross-encoder/nli-deberta-v3-base",
+364:     device=0 if torch.cuda.is_available() else -1,
+365: )
+369: def deberta_predict(row):
+374:     try:
+375:         result = nli_pipe(prompt, candidate_labels=options, multi_label=False)
+```
+EXPLANATION:
+- We load Microsoft's DeBERTa-v3 using HuggingFace's easy `pipeline` API.
+- We run it in `zero-shot-classification` mode, meaning we test it out-of-the-box without finetuning. It scores options based on NLI entailment.
+
+### MODEL 3: SBERT + KNOWLEDGE BASE ###
+```python
+469: from sentence_transformers import SentenceTransformer
+471: sbert = SentenceTransformer("all-MiniLM-L6-v2", device=str(device))
+475: unique_cores   = list(knowledge_base.keys())
+476: core_embeddings = sbert.encode(unique_cores, show_progress_bar=True, batch_size=64)
+...
+490:     # ── Exact KB match ──
+491:     if core in knowledge_base:
+494:         correct_text = kb_entry["options"][kb_entry["answer"]]
+...
+514:     # ── SBERT cosine similarity fallback ──
+515:     q_emb = sbert.encode([core])
+516:     sims  = cosine_similarity(q_emb, core_embeddings)[0]
+517:     top_idx = np.argmax(sims)
+519:     if sims[top_idx] > 0.65:
+```
+EXPLANATION:
+- Loads a fast Sentence-BERT model (`all-MiniLM-L6-v2`).
+- We convert all training core questions into dense vector embeddings.
+- If a new question isn't a direct string match in the Knowledge Base, we convert it to an embedding.
+- We use `cosine_similarity` to find the mathematically closest training question. If similarity > 65%, we grab its associated correct answer text.
+
+### FINAL ENSEMBLE STRATEGY ###
+```python
+678:     # Get the robust Rank-1 prediction from Model 3 (KB + SBERT fallback)
+679:     kb_sbert_pred = sbert_kb_predict(row).split()
+680:     rank1 = kb_sbert_pred[0]
+682:     # Get DeBERTa's predictions for Rank-2 and Rank-3
+683:     deb_ranking = deberta_test_preds[i]  # DeBERTa's top-3
+686:     deb_others = [l for l in deb_ranking if l != rank1]
+691:     rank2 = all_others[0]
+692:     rank3 = all_others[1]
+694:     final_preds.append(f"{rank1} {rank2} {rank3}")
+```
+EXPLANATION:
+- To maximize MAP@3, we need 3 guesses.
+- Model 3 is >99% accurate at finding the Rank-1 answer due to the dataset leak, so it gets absolute priority.
+- Model 3 only knows 1 answer, so we delegate Rank-2 and Rank-3 to DeBERTa.
+- We filter out the Rank-1 label from DeBERTa's predictions, and take the next two highest-scoring options.
+
+================================================================================
+END OF VIVA PREPARATION GUIDE.
+YOU ARE FULLY PREPARED. SPEAK CONFIDENTLY AND GOOD LUCK!
+================================================================================

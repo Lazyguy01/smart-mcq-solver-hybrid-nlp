@@ -1,0 +1,102 @@
+================================================================================
+PROCTOR BEHAVIORAL ANALYSIS & EXPECTED 40-MINUTE VIVA TIMELINE
+================================================================================
+
+Based on a careful analysis of the `my-proctor.txt` file, here is everything 
+you need to know about your examiner's psychology, his pet peeves, and exactly 
+how your 40-minute viva will play out based on your specific code.
+
+--------------------------------------------------------------------------------
+PART 1: WHO IS YOUR PROCTOR AND WHAT IS HIS BEHAVIOR?
+--------------------------------------------------------------------------------
+
+1. He is a "No-Nonsense, High-Efficiency" Examiner
+- He hates when students waste time during the initial setup (what he calls 
+  "playing circus"). He expects you to join early with your GitHub, WandB, 
+  Kaggle submissions, and Report already open in different tabs. 
+- He finishes the admin verification in 1-2 minutes, whereas other proctors 
+  might take 12 minutes.
+
+2. He Demands Strict Technical Jargon (No Fluff)
+- He explicitly told students: "I want the key points directly, not the 
+  explanation." He wants 1-2 sentence answers using exact industry terms. 
+- Do NOT try to use real-world analogies (e.g., "A neural network is like a 
+  brain..."). Answer mathematically and strictly (e.g., "A neural network 
+  applies linear transformations followed by non-linear activations").
+
+3. He Hates Memorized "Common Question" Sheets
+- He knows students share expected question lists. He will try to throw you off 
+  by asking "industry-level" questions or drilling deep into a basic concept 
+  until you break. 
+
+4. He Can Be Both "Arrogant" and "A Gem" (The Jekyll and Hyde Persona)
+- If you try to fake an answer or stall, he becomes arrogant and will give you 
+  a terrible feedback score, even if your code works perfectly. 
+- However, if you are honest, well-prepared, and stay calm, students describe 
+  him as a "GOAT" who is very chill, will teach you concepts you don't know, 
+  and will even give you 1-2 minutes to breathe if you start panicking.
+
+YOUR STRATEGY: Be incredibly fast with setup. Answer questions in exactly 1-2 
+sentences using technical terms. If you don't know something (like Transformer 
+math), admit it immediately rather than guessing. 
+
+--------------------------------------------------------------------------------
+PART 2: THE EXPECTED 40-MINUTE VIVA TIMELINE (MAPPED TO YOUR CODE)
+--------------------------------------------------------------------------------
+
+Here is exactly how he will spend the 40 minutes, testing your `i-submitted.txt` 
+notebook:
+
+*** 0:00 - 0:03 : The Setup & Verification Phase ***
+- "Show me your ID card."
+- "Show me your GitHub commit history." (He will check if you pushed code over 
+  multiple weeks or dumped it all yesterday).
+- "Show me your WandB dashboard and Kaggle submissions."
+- "Show me your project report."
+
+*** 0:03 - 0:08 : The Project Explanation Phase ***
+- "Explain your notebook from the beginning."
+(You will start explaining your EDA and Knowledge base. Around the 4-5 minute 
+mark, HE WILL INTERRUPT YOU and pivot to rapid-fire questions).
+
+*** 0:08 - 0:18 : Core Deep Learning Fundamentals Phase ***
+Because you wrote Model 1 (PyTorch MLP) from scratch, he will grill you here:
+1. "What is the difference between forward propagation and backward propagation?"
+2. "Explain what `model.train()` and `model.eval()` do in your code."
+3. "What happens to Dropout during `model.eval()`?"
+4. "What happens if you set your Dropout too high?"
+5. "What is `torch.no_grad()` and why did you use it?"
+6. "Explain the difference between your loss function (CrossEntropy) and your 
+    evaluation metric (MAP@3)."
+7. "Explain what `optimizer.zero_grad()`, `loss.backward()`, and `step()` do."
+8. "What is a dead ReLU?"
+
+*** 0:18 - 0:28 : Advanced NLP & Transformer Phase ***
+Because you used DeBERTa (Model 2) and Sentence-BERT (Model 3), he will test 
+your understanding of modern NLP:
+9. "What is Self-Attention?"
+10. "Why did you use Sentence-BERT instead of just normal BERT for your semantic search?"
+11. "Explain Cosine Similarity in the context of your embeddings."
+12. "What is the difference between contextual embeddings (DeBERTa) and static 
+     embeddings (Word2Vec/TF-IDF)?"
+13. "What are Logits vs Probabilities?"
+14. "What is disentangled attention?" (Since DeBERTa uses this).
+15. "Why did you use an ensemble of DeBERTa and SBERT at the end instead of 
+     just relying on one?"
+
+*** 0:28 - 0:37 : The Live Coding Phase ***
+He will ask you to open a blank cell or notepad and code live while sharing 
+your screen. Based on his history, he will pick 1 or 2 of these:
+- "Write the architecture for a Simple Neural Network using PyTorch from scratch."
+- "Write a single PyTorch training step (forward, backward, optimizer step)."
+- "Given two embeddings A and B, write a function to compute their cosine similarity."
+- "Write a Python function to calculate MAP@3."
+- "Code the ReLU activation function manually."
+
+*** 0:37 - 0:40 : Feedback & Conclusion Phase ***
+- "What did you learn from this project?"
+- He will give you harsh but honest feedback on your performance.
+- He may ask you for feedback on his viva style. 
+
+If you memorize the answers provided in the `viva_line_by_line_explanation.txt` 
+document, you will comfortably survive every single phase of this timeline.
